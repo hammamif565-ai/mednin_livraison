@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وساطة مدنين التجارية | نحن الحل للناس البعيدة</title>
+
+  <!-- خط القاهرة العربي الأنيق -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة أيقونات Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- مكتبة توليد QR Code التفاعلي -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3D878',
+              dark: '#9E7E1E',
+              dim: 'rgba(212, 175, 55, 0.14)',
+            },
+            obsidian: {
+              DEFAULT: '#0A0A0C',
+              card: '#131317',
+              soft: '#1B1B22',
+              border: '#2A2A34',
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0A0A0C;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+
+    /* تأثيرات ذهبية ناعمة */
+    .gold-gradient {
+      background: linear-gradient(135deg, #D4AF37 0%, #F3D878 50%, #B89020 100%);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #F5E08B 0%, #D4AF37 60%, #B68D23 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-glow {
+      box-shadow: 0 8px 28px rgba(212, 175, 55, 0.18);
+    }
+
+    .glass-card {
+      background: rgba(19, 19, 23, 0.94);
+      border: 1px solid #2A2A34;
+    }
+
+    /* شريط التمرير الأنيق */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #33333E;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+
+    /* حركة ناعمة للتنقل */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* خلفية بيضاء مرتبة لرمز QR */
+    #qrcode-container img,
+    #qrcode-container canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14 selection:bg-gold selection:text-black">
+
+  <!-- الشريط العلوي الثابت للتبديل بين واجهة الزبون ولوحة الإدارة -->
+  <header class="sticky top-0 z-40 border-b border-obsidian-border bg-obsidian/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl gold-gradient text-black shadow-md">
+          <i class="fa-solid fa-bag-shopping text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold leading-tight gold-text sm:text-base">وساطة مدنين</h1>
+          <p class="text-[11px] text-gray-400">نموذج المنصة التفاعلي</p>
+        </div>
+      </div>
+
+      <!-- أزرار التبديل بين الواجهتين -->
+      <nav class="flex rounded-xl border border-obsidian-border bg-obsidian-card p-1">
+        <button id="nav-customer" onclick="switchView('customer')"
+          class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all gold-gradient text-black sm:px-4">
+          <i class="fa-solid fa-cart-plus"></i>
+          <span>طلب سريع</span>
+        </button>
+        <button id="nav-admin" onclick="switchView('admin')"
+          class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-300 transition-all hover:text-gold sm:px-4">
+          <i class="fa-solid fa-sliders"></i>
+          <span>الإدارة</span>
+          <span id="admin-badge" class="mr-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold/20 px-1 text-[10px] text-gold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- إشعار منبثق (Toast) بدلاً من alert -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 w-[92%] max-w-sm -translate-x-1/2 translate-y-10 opacity-0 transition-all duration-300">
+    <div id="toast-inner" class="flex items-center gap-2.5 rounded-xl border border-gold/40 bg-obsidian-card px-4 py-3 text-sm font-semibold text-white shadow-2xl">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-gold"></i>
+      <span id="toast-text">تم الحفظ بنجاح</span>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="mx-auto max-w-2xl px-4 pt-5">
+
+    <!-- =================================================================== -->
+    <!-- 1. واجهة الزبون: صفحة الطلب السريعة                                  -->
+    <!-- =================================================================== -->
+    <section id="view-customer" class="fade-in space-y-5">
+
+      <!-- ترويسة المنصة وشريط الحالة -->
+      <div class="relative overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-[#171612] via-obsidian-card to-[#0D0D10] p-5 text-center shadow-xl">
+        <div class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gold/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-gold/10 blur-2xl"></div>
+
+        <div class="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-400">
+          <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+          <span>الطلبات مفتوحة اليوم</span>
+          <span class="text-gray-500">|</span>
+          <span class="text-gold-light">مدة التجهيز: 24–48 ساعة</span>
+        </div>
+
+        <h2 class="mb-1.5 text-2xl font-extrabold gold-text">وساطة مدنين التجارية</h2>
+        <p class="mx-auto max-w-md text-xs leading-relaxed text-gray-300 sm:text-sm">
+          نحن الحل للناس البعيدة — وسيط مدنين التجاري موجود على ذمتكم
+        </p>
+      </div>
+
+      <!-- نموذج الطلب -->
+      <form id="order-form" onsubmit="handleOrderSubmit(event)" class="space-y-4">
+
+        <!-- بطاقة بيانات المنتج -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-2 border-b border-obsidian-border pb-3">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gold/15 text-xs text-gold">
+              <i class="fa-solid fa-box-open"></i>
+            </span>
+            <h3 class="text-sm font-bold text-white">1. بيانات المنتج المطلوب</h3>
+          </div>
+
+          <!-- الفئة بأزرار سريعة -->
+          <div>
+            <label class="mb-2 block text-xs font-semibold text-gray-300">اختر الفئة</label>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" id="category-buttons">
+              <button type="button" data-cat="ملابس" onclick="selectCategory('ملابس')"
+                class="cat-btn flex items-center justify-center gap-1.5 rounded-xl border border-gold bg-gold/15 py-2.5 text-xs font-bold text-gold transition-all">
+                <i class="fa-solid fa-shirt"></i> ملابس
+              </button>
+              <button type="button" data-cat="عطور" onclick="selectCategory('عطور')"
+                class="cat-btn flex items-center justify-center gap-1.5 rounded-xl border border-obsidian-border bg-obsidian-soft py-2.5 text-xs font-bold text-gray-300 transition-all hover:border-gold/50">
+                <i class="fa-solid fa-spray-can-sparkles"></i> عطور
+              </button>
+              <button type="button" data-cat="إكسسوارات" onclick="selectCategory('إكسسوارات')"
+                class="cat-btn flex items-center justify-center gap-1.5 rounded-xl border border-obsidian-border bg-obsidian-soft py-2.5 text-xs font-bold text-gray-300 transition-all hover:border-gold/50">
+                <i class="fa-solid fa-gem"></i> إكسسوارات
+              </button>
+              <button type="button" data-cat="أخرى" onclick="selectCategory('أخرى')"
+                class="cat-btn flex items-center justify-center gap-1.5 rounded-xl border border-obsidian-border bg-obsidian-soft py-2.5 text-xs font-bold text-gray-300 transition-all hover:border-gold/50">
+                <i class="fa-solid fa-cubes"></i> أخرى
+              </button>
+            </div>
+            <input type="hidden" id="order-category" value="ملابس" />
+          </div>
+
+          <!-- المحل في مدنين -->
+          <div>
+            <label for="order-shop" class="mb-1.5 block text-xs font-semibold text-gray-300">المحل في مدنين</label>
+            <select id="order-shop" onchange="toggleCustomShopInput()"
+              class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-sm text-white outline-none transition focus:border-gold">
+              <!-- تُملأ ديناميكياً من JavaScript -->
+            </select>
+            <input type="text" id="order-custom-shop" placeholder="اكتب اسم المحل أو مكانه في مدنين..."
+              class="mt-2 hidden w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none focus:border-gold" />
+          </div>
+
+          <!-- رفع صورة المنتج أو لصق رابط -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-gray-300">صورة المنتج / لقطة شاشة</label>
+              <label for="order-image"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gold/40 bg-obsidian-soft px-3 py-3.5 text-center transition hover:border-gold hover:bg-gold/5">
+                <i class="fa-solid fa-cloud-arrow-up mb-1 text-lg text-gold"></i>
+                <span class="text-xs font-semibold text-gray-300">اضغط لرفع صورة من الهاتف</span>
+                <input id="order-image" type="file" accept="image/*" class="hidden" onchange="previewProductImage(event)" />
+              </label>
+              <!-- معاينة الصورة -->
+              <div id="image-preview-wrap" class="relative mt-2 hidden overflow-hidden rounded-xl border border-obsidian-border bg-black">
+                <img id="image-preview" src="" alt="معاينة المنتج" class="h-32 w-full object-cover" />
+                <button type="button" onclick="clearProductImage()"
+                  class="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/75 text-xs text-red-400 hover:bg-red-600 hover:text-white">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="order-link" class="mb-1.5 block text-xs font-semibold text-gray-300">أو رابط المنشور (اختياري)</label>
+              <input id="order-link" type="url" dir="ltr" placeholder="https://tiktok.com/... أو Instagram"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-right text-sm text-white placeholder-gray-500 outline-none focus:border-gold" />
+              <p class="mt-1.5 text-[11px] text-gray-500">يمكنك لصق رابط فيديو TikTok أو منشور Instagram للمنتج مباشرة.</p>
+            </div>
+          </div>
+
+          <!-- المواصفات + السعر التقريبي -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="sm:col-span-2">
+              <label for="order-specs" class="mb-1.5 block text-xs font-semibold text-gray-300">المواصفات (المقاس / اللون / الحجم / العدد) <span class="text-gold">*</span></label>
+              <input id="order-specs" type="text" required placeholder="مثال: مقاس L، لون أسود، قطعة واحدة"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-sm text-white placeholder-gray-500 outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label for="order-price" class="mb-1.5 block text-xs font-semibold text-gray-300">السعر التقريبي (د.ت) <span class="text-gold">*</span></label>
+              <input id="order-price" type="number" min="1" step="0.5" required value="85" oninput="calculateSummary()"
+                placeholder="مثال: 85"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-sm font-bold text-gold outline-none focus:border-gold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- بطاقة بيانات التوصيل والزبون -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-2 border-b border-obsidian-border pb-3">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gold/15 text-xs text-gold">
+              <i class="fa-solid fa-location-dot"></i>
+            </span>
+            <h3 class="text-sm font-bold text-white">2. بيانات الزبون والتوصيل</h3>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="customer-name" class="mb-1.5 block text-xs font-semibold text-gray-300">الاسم الكامل <span class="text-gold">*</span></label>
+              <input id="customer-name" type="text" required placeholder="مثال: أحمد بن علي"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-sm text-white placeholder-gray-500 outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label for="customer-phone" class="mb-1.5 block text-xs font-semibold text-gray-300">رقم الهاتف (WhatsApp) <span class="text-gold">*</span></label>
+              <input id="customer-phone" type="tel" required dir="ltr" placeholder="55 123 456"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-right text-sm text-white placeholder-gray-500 outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="customer-state" class="mb-1.5 block text-xs font-semibold text-gray-300">الولاية <span class="text-gold">*</span></label>
+              <select id="customer-state" required onchange="calculateSummary()"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-sm text-white outline-none focus:border-gold">
+                <!-- تُملأ ديناميكياً من JavaScript -->
+              </select>
+            </div>
+            <div>
+              <label for="customer-address" class="mb-1.5 block text-xs font-semibold text-gray-300">المعتمدية / العنوان التفصيلي <span class="text-gold">*</span></label>
+              <input id="customer-address" type="text" required placeholder="مثال: حي النصر، قرب البريد"
+                class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-3.5 py-3 text-sm text-white placeholder-gray-500 outline-none focus:border-gold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ملخص الحساب الفوري -->
+        <div class="rounded-2xl border border-gold/40 bg-gradient-to-b from-[#171611] to-obsidian-card p-4 sm:p-5 gold-glow space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold gold-text">
+              <i class="fa-solid fa-calculator ml-1"></i> ملخص الحساب الفوري
+            </h3>
+            <span id="commission-tier-badge" class="rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-bold text-gold-light">شريحة 10%</span>
+          </div>
+
+          <div class="space-y-2 border-y border-obsidian-border py-3 text-sm">
+            <div class="flex items-center justify-between text-gray-300">
+              <span>سعر المنتج التقديري</span>
+              <span id="sum-product" class="font-bold text-white">85.00 د.ت</span>
+            </div>
+            <div class="flex items-center justify-between text-gray-300">
+              <span>عمولة الوساطة</span>
+              <span id="sum-commission" class="font-bold text-gold-light">8.50 د.ت</span>
+            </div>
+            <div class="flex items-center justify-between text-gray-300">
+              <span>تكلفة الشحن (<span id="sum-state-name">تونس</span>)</span>
+              <span id="sum-shipping" class="font-bold text-white">8.00 د.ت</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-sm font-bold text-white">الإجمالي التقديري للدفع</span>
+            <span id="sum-total" class="text-2xl font-extrabold gold-text">101.50 د.ت</span>
+          </div>
+
+          <!-- تنبيه العربون الديناميكي -->
+          <div id="deposit-alert" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-200">
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-400"></i>
+              <p id="deposit-alert-text"></p>
+            </div>
+          </div>
+
+          <!-- الموافقة على قواعد الخدمة -->
+          <label class="flex cursor-pointer items-start gap-2.5 pt-2 text-xs text-gray-300">
+            <input id="agree-terms" type="checkbox" required class="mt-0.5 h-4 w-4 rounded accent-[#D4AF37]" />
+            <span>
+              أوافق على
+              <button type="button" onclick="openTermsModal()" class="font-bold text-gold underline decoration-gold/50 underline-offset-4 hover:text-gold-light">
+                قواعد الخدمة وسياسة العربون والاستبدال
+              </button>
+            </span>
+          </label>
+
+          <!-- زر التأكيد الذهبي -->
+          <button type="submit"
+            class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl gold-gradient py-3.5 text-sm font-extrabold text-black shadow-lg transition hover:brightness-110 active:scale-[0.99]">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>تأكيد الطلب وإرساله عبر WhatsApp</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. لوحة الإدارة الخفيفة (Admin Panel)                                -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="hidden fade-in space-y-4">
+
+      <!-- شاشة تسجيل الدخول بكلمة مرور بسيطة -->
+      <div id="admin-login-box" class="glass-card mx-auto mt-6 max-w-sm rounded-2xl p-6 text-center shadow-2xl">
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/15 text-2xl text-gold">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-white">دخول لوحة الإدارة</h2>
+        <p class="mt-1 text-xs text-gray-400">أدخل رمز المرور لإدارة الطلبات والأسعار والمحلات</p>
+        <p class="mt-2 inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-0.5 text-[11px] font-bold text-gold">
+          كلمة المرور التجريبية: 1234
+        </p>
+
+        <form onsubmit="handleAdminLogin(event)" class="mt-4 space-y-3">
+          <input id="admin-pass-input" type="password" inputmode="numeric" placeholder="••••"
+            class="w-full rounded-xl border border-obsidian-border bg-obsidian-soft px-4 py-3 text-center text-lg tracking-widest text-white outline-none focus:border-gold" />
+          <p id="login-error" class="hidden text-xs font-semibold text-red-400">كلمة المرور غير صحيحة، جرّب 1234</p>
+          <button type="submit" class="w-full rounded-xl gold-gradient py-3 text-sm font-extrabold text-black transition hover:brightness-110">
+            دخول إلى اللوحة
+          </button>
+        </form>
+      </div>
+
+      <!-- محتوى لوحة الإدارة بعد الدخول -->
+      <div id="admin-dashboard" class="hidden space-y-4">
+
+        <!-- شريط الترحيب وزر الخروج -->
+        <div class="glass-card flex items-center justify-between rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="text-sm font-extrabold gold-text">لوحة إدارة وسيط مدنين</h2>
+            <p class="text-[11px] text-gray-400">جميع التغييرات تُحفظ تلقائياً في المتصفح</p>
+          </div>
+          <button onclick="logoutAdmin()" class="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20">
+            <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+          </button>
+        </div>
+
+        <!-- تبويبات الإدارة الثلاثة -->
+        <div class="grid grid-cols-3 gap-1.5 rounded-xl border border-obsidian-border bg-obsidian-card p-1">
+          <button id="tab-btn-orders" onclick="switchAdminTab('orders')"
+            class="admin-tab-btn rounded-lg py-2 text-xs font-bold transition gold-gradient text-black">
+            <i class="fa-solid fa-inbox ml-1"></i> الطلبات
+          </button>
+          <button id="tab-btn-pricing" onclick="switchAdminTab('pricing')"
+            class="admin-tab-btn rounded-lg py-2 text-xs font-bold text-gray-300 transition hover:text-gold">
+            <i class="fa-solid fa-coins ml-1"></i> الأسعار والولايات
+          </button>
+          <button id="tab-btn-shops" onclick="switchAdminTab('shops')"
+            class="admin-tab-btn rounded-lg py-2 text-xs font-bold text-gray-300 transition hover:text-gold">
+            <i class="fa-solid fa-qrcode ml-1"></i> المحلات وQR
+          </button>
+        </div>
+
+        <!-- تبويب (أ): الطلبات الواردة -->
+        <div id="admin-tab-orders" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold text-gray-300">الطلبات المسجّلة (<span id="orders-count">0</span>)</h3>
+            <button onclick="resetDemoData()" class="text-[11px] font-semibold text-gray-400 hover:text-gold">
+              <i class="fa-solid fa-rotate-right ml-1"></i> استعادة البيانات التجريبية
+            </button>
+          </div>
+          <div id="orders-list" class="space-y-3">
+            <!-- تُرسم البطاقات ديناميكياً -->
+          </div>
+        </div>
+
+        <!-- تبويب (ب): الأسعار والولايات -->
+        <div id="admin-tab-pricing" class="hidden space-y-4">
+          <!-- إعدادات العمولة والعربون -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="border-b border-obsidian-border pb-2 text-sm font-bold gold-text">قواعد العمولة والعربون</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="mb-1 block text-gray-400">عمولة ثابتة لأقل من 50 د.ت (د.ت)</label>
+                <input id="cfg-fixed-low" type="number" step="0.5" class="w-full rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-white outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-gray-400">الحد الأدنى للشريحة الوسطى (د.ت)</label>
+                <input id="cfg-min-mid" type="number" step="0.5" class="w-full rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-white outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-gray-400">نسبة الشريحة 50–150 د.ت (%)</label>
+                <input id="cfg-pct-mid" type="number" step="1" class="w-full rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-white outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="mb-1 block text-gray-400">نسبة أكثر من 150 د.ت (%)</label>
+                <input id="cfg-pct-high" type="number" step="1" class="w-full rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-white outline-none focus:border-gold" />
+              </div>
+              <div class="col-span-2">
+                <label class="mb-1 block text-gray-400">سقف العربون (د.ت) - يظهر التنبيه عند تجاوزه</label>
+                <input id="cfg-deposit-threshold" type="number" step="5" class="w-full rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-white outline-none focus:border-gold" />
+              </div>
+              <div class="col-span-2">
+                <label class="mb-1 block text-gray-400">نص تنبيه العربون</label>
+                <textarea id="cfg-deposit-text" rows="2" class="w-full rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-white outline-none focus:border-gold"></textarea>
+              </div>
+            </div>
+            <button onclick="savePricingSettings()" class="w-full rounded-xl gold-gradient py-2.5 text-xs font-extrabold text-black">
+              حفظ إعدادات العمولات والعربون
+            </button>
+          </div>
+
+          <!-- جدول الولايات وأسعار الشحن -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-obsidian-border pb-2">
+              <h3 class="text-sm font-bold gold-text">الولايات وأسعار الشحن</h3>
+              <span class="text-[11px] text-gray-400">تفعيل / إيقاف وتعديل السعر</span>
+            </div>
+            <div id="states-settings-list" class="max-h-80 space-y-2 overflow-y-auto pl-1">
+              <!-- تُملأ ديناميكياً -->
+            </div>
+            <button onclick="saveStatesSettings()" class="w-full rounded-xl border border-gold/40 bg-gold/15 py-2.5 text-xs font-extrabold text-gold hover:bg-gold hover:text-black transition">
+              حفظ تعديلات الولايات والشحن
+            </button>
+          </div>
+        </div>
+
+        <!-- تبويب (ج): المحلات الشريكة ورمز QR -->
+        <div id="admin-tab-shops" class="hidden space-y-4">
+          <!-- إضافة محل جديد -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="border-b border-obsidian-border pb-2 text-sm font-bold gold-text">المحلات الشريكة في مدنين</h3>
+            <form onsubmit="addPartnerShop(event)" class="grid grid-cols-1 gap-2 sm:grid-cols-5">
+              <input id="new-shop-name" type="text" required placeholder="اسم المحل"
+                class="sm:col-span-2 rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-xs text-white outline-none focus:border-gold" />
+              <input id="new-shop-phone" type="tel" required dir="ltr" placeholder="هاتف المحل"
+                class="sm:col-span-2 rounded-lg border border-obsidian-border bg-obsidian-soft px-3 py-2 text-right text-xs text-white outline-none focus:border-gold" />
+              <button type="submit" class="rounded-lg gold-gradient py-2 text-xs font-extrabold text-black">
+                <i class="fa-solid fa-plus ml-1"></i> إضافة
+              </button>
+            </form>
+            <div id="shops-list" class="space-y-2 pt-1">
+              <!-- تُملأ ديناميكياً -->
+            </div>
+          </div>
+
+          <!-- رمز QR ومشاركة الرابط -->
+          <div class="glass-card rounded-2xl p-5 text-center space-y-3">
+            <h3 class="text-sm font-bold gold-text">رمز QR ورابط المشاركة السريعة</h3>
+            <p class="text-xs text-gray-400">ضع هذا الرمز في منشورات TikTok وInstagram أو اطبعه في المحلات</p>
+            <div id="qrcode-container" class="py-2"></div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button onclick="copyPageLink()" class="flex items-center gap-1.5 rounded-xl gold-gradient px-4 py-2.5 text-xs font-extrabold text-black">
+                <i class="fa-solid fa-copy"></i> نسخ رابط الصفحة
+              </button>
+              <button onclick="downloadQRCode()" class="flex items-center gap-1.5 rounded-xl border border-gold/40 bg-gold/10 px-4 py-2.5 text-xs font-bold text-gold hover:bg-gold/20">
+                <i class="fa-solid fa-download"></i> تحميل QR
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة منبثقة (Modal): قواعد الخدمة وسياسة العربون والاستبدال -->
+  <div id="terms-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-gold/40 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-obsidian-border pb-3">
+        <h3 class="text-base font-extrabold gold-text">قواعد الخدمة والوساطة</h3>
+        <button onclick="closeTermsModal()" class="flex h-8 w-8 items-center justify-center rounded-lg bg-obsidian-soft text-gray-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ul class="space-y-3 text-xs leading-relaxed text-gray-300">
+        <li class="flex gap-2">
+          <i class="fa-solid fa-circle-check mt-0.5 text-gold"></i>
+          <span><strong>تأكيد المخزون والسعر:</strong> الأسعار المدخلة أولية، ويتم تأكيد السعر الفعلي وتوفّر المقاس/اللون مباشرة من المحل في مدنين قبل الشراء.</span>
+        </li>
+        <li class="flex gap-2">
+          <i class="fa-solid fa-circle-check mt-0.5 text-gold"></i>
+          <span><strong>سياسة العربون:</strong> للطلبات التي تتجاوز سقف العربون أو الطلبات الخاصة، يُطلب تحويل عربون رمزي أو عمولة الوساطة عبر <strong>D17</strong> أو <strong>Flouci</strong> لتفادي الإلغاءات.</span>
+        </li>
+        <li class="flex gap-2">
+          <i class="fa-solid fa-circle-check mt-0.5 text-gold"></i>
+          <span><strong>مدة التجهيز والشحن:</strong> يتم تجهيز الطلب خلال 24–48 ساعة وتسليمه لشركة الشحن المعتمدة، وتصل الشحنة عادةً خلال 1 إلى 3 أيام عمل حسب الولاية.</span>
+        </li>
+        <li class="flex gap-2">
+          <i class="fa-solid fa-circle-check mt-0.5 text-gold"></i>
+          <span><strong>الاستبدال:</strong> يخضع الاستبدال لسياسة المحل الأصلي في مدنين مع تحمّل الزبون لمصاريف الشحن ذهاباً وإياباً في حال تغيير المقاس أو اللون.</span>
+        </li>
+      </ul>
+      <button onclick="closeTermsModal()" class="w-full rounded-xl gold-gradient py-2.5 text-xs font-extrabold text-black">
+        فهمت وموافق
+      </button>
+    </div>
+  </div>
+
+  <!-- نافذة منبثقة (Modal): تأكيد إرسال الطلب وفتح WhatsApp -->
+  <div id="order-success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl border border-gold/50 p-5 text-center space-y-4">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-2xl text-emerald-400">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <h3 class="text-lg font-extrabold text-white">تم تسجيل طلبك بنجاح!</h3>
+        <p class="mt-1 text-xs text-gray-400">رقم الطلب: <span id="success-order-id" class="font-extrabold text-gold"></span></p>
+      </div>
+      <div class="rounded-xl border border-obsidian-border bg-obsidian-soft p-3 text-right">
+        <p id="success-wa-preview" class="whitespace-pre-line text-xs leading-relaxed text-gray-300"></p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <a id="success-wa-link" href="#" target="_blank" rel="noopener"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-extrabold text-white hover:bg-emerald-500">
+          <i class="fa-brands fa-whatsapp text-lg"></i> فتح WhatsApp وإرسال الطلب
+        </a>
+        <button onclick="closeSuccessModal()" class="w-full rounded-xl border border-obsidian-border py-2.5 text-xs font-bold text-gray-300 hover:bg-obsidian-soft">
+          إغلاق وإنشاء طلب جديد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // الإعدادات والبيانات الافتراضية (تُحفظ في localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'mednine_broker_app_v1';
+    const ADMIN_PASSWORD = '1234';
+    const BROKER_WHATSAPP = '21650000000'; // رقم واتساب الوسيط الافتراضي (يمكن تعديله هنا)
+
+    const DEFAULT_DATA = {
+      settings: {
+        fixedLow: 5,       // أقل من 50 د.ت
+        minMid: 7,         // الحد الأدنى لشريحة 50-150
+        pctMid: 10,        // نسبة 50-150 د.ت
+        pctHigh: 8,        // نسبة أكثر من 150 د.ت
+        depositThreshold: 100,
+        depositText: 'بما أن قيمة المنتج تتجاوز سقف العربون، يُرجى تأكيد جدية الطلب بتحويل عربون رمزي أو عمولة الوساطة مسبقاً عبر D17 أو Flouci قبل الشراء من المحل.'
+      },
+      states: [
+        { name: 'مدنين', price: 5, active: true },
+        { name: 'تطاوين', price: 7, active: true },
+        { name: 'قابس', price: 7, active: true },
+        { name: 'صفاقس', price: 8, active: true },
+        { name: 'تونس', price: 8, active: true },
+        { name: 'أريانة', price: 8, active: true },
+        { name: 'بن عروس', price: 8, active: true },
+        { name: 'منوبة', price: 8, active: true },
+        { name: 'سوسة', price: 8, active: true },
+        { name: 'المنستير', price: 8, active: true },
+        { name: 'المهدية', price: 8, active: true },
+        { name: 'نابل', price: 8, active: true },
+        { name: 'بنزرت', price: 9, active: true },
+        { name: 'القيروان', price: 8, active: true },
+        { name: 'قفصة', price: 8, active: true },
+        { name: 'توزر', price: 8, active: true },
+        { name: 'قبلي', price: 8, active: true },
+        { name: 'القصرين', price: 9, active: true },
+        { name: 'سيدي بوزيد', price: 8, active: true },
+        { name: 'زغوان', price: 9, active: true },
+        { name: 'باجة', price: 9, active: true },
+        { name: 'جندوبة', price: 9, active: true },
+        { name: 'الكاف', price: 9, active: true },
+        { name: 'سليانة', price: 9, active: true }
+      ],
+      shops: [
+        { id: 's1', name: 'بوتيك الأناقة - وسط مدنين', phone: '55111222' },
+        { id: 's2', name: 'دار العطور الشرقية - شارع الحبيب بورقيبة', phone: '22333444' },
+        { id: 's3', name: 'إكسسوارات الجوهرة - مدنين', phone: '98555666' }
+      ],
+      orders: [
+        {
+          id: 'MDN-102',
+          category: 'عطور',
+          shop: 'دار العطور الشرقية - شارع الحبيب بورقيبة',
+          specs: 'عطر عود ملكي 100مل - علبة واحدة',
+          link: '',
+          image: '',
+          productPrice: 120,
+          commission: 12,
+          shipping: 8,
+          total: 140,
+          customerName: 'مروى السالمي',
+          customerPhone: '54321987',
+          state: 'تونس',
+          address: 'العوينة، قرب المسجد',
+          status: 'تم التأكيد من المحل',
+          createdAt: 'اليوم 10:15'
+        },
+        {
+          id: 'MDN-101',
+          category: 'ملابس',
+          shop: 'بوتيك الأناقة - وسط مدنين',
+          specs: 'جلباب صيفي أسود مطرز، مقاس L',
+          link: '',
+          image: '',
+          productPrice: 85,
+          commission: 8.5,
+          shipping: 8,
+          total: 101.5,
+          customerName: 'سيف الدين التونسي',
+          customerPhone: '29444555',
+          state: 'سوسة',
+          address: 'حمام سوسة، حي الرياض',
+          status: 'جديد',
+          createdAt: 'أمس 19:40'
+        }
+      ],
+      orderCounter: 103
+    };
+
+    let appData = loadData();
+    let currentImageBase64 = '';
+    let isAdminLoggedIn = false;
+    let qrGenerated = false;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return JSON.parse(raw);
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('تعذّر الحفظ في المتصفح (قد تكون الصورة كبيرة)', 'error');
+      }
+      updateAdminBadge();
+    }
+
+    function updateAdminBadge() {
+      const newCount = appData.orders.filter(o => o.status === 'جديد').length;
+      const badge = document.getElementById('admin-badge');
+      badge.textContent = newCount > 0 ? newCount : appData.orders.length;
+    }
+
+    // =========================================================================
+    // الإشعارات (Toast) والتنقل بين الواجهات
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+      icon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-red-400'
+        : 'fa-solid fa-circle-check text-gold';
+
+      toast.classList.remove('translate-y-10', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-10', 'opacity-0');
+      }, 2800);
+    }
+
+    function switchView(view) {
+      const customerSec = document.getElementById('view-customer');
+      const adminSec = document.getElementById('view-admin');
+      const navCust = document.getElementById('nav-customer');
+      const navAdm = document.getElementById('nav-admin');
+
+      if (view === 'customer') {
+        customerSec.classList.remove('hidden');
+        adminSec.classList.add('hidden');
+        navCust.className = 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all gold-gradient text-black sm:px-4';
+        navAdm.className = 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-300 transition-all hover:text-gold sm:px-4';
+        renderShopsDropdown();
+        renderStatesDropdown();
+        calculateSummary();
+      } else {
+        customerSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        navAdm.className = 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all gold-gradient text-black sm:px-4';
+        navCust.className = 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-gray-300 transition-all hover:text-gold sm:px-4';
+        if (isAdminLoggedIn) {
+          renderOrdersList();
+        }
+      }
+    }
+
+    // =========================================================================
+    // منطق حساب العمولة حسب الشرائح
+    // =========================================================================
+    function computeCommission(price) {
+      const s = appData.settings;
+      if (!price || price <= 0) return { amount: 0, label: '0 د.ت' };
+      if (price < 50) {
+        return { amount: Number(s.fixedLow), label: `ثابتة (${s.fixedLow} د.ت)` };
+      } else if (price <= 150) {
+        const calc = (price * Number(s.pctMid)) / 100;
+        const amount = Math.max(Number(s.minMid), calc);
+        return { amount, label: `شريحة ${s.pctMid}%` };
+      } else {
+        const amount = (price * Number(s.pctHigh)) / 100;
+        return { amount, label: `شريحة ${s.pctHigh}%` };
+      }
+    }
+
+    function formatDT(val) {
+      return `${Number(val || 0).toFixed(2)} د.ت`;
+    }
+
+    // =========================================================================
+    // واجهة الزبون: تعبئة القوائم والتفاعل
+    // =========================================================================
+    function selectCategory(cat) {
+      document.getElementById('order-category').value = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-btn flex items-center justify-center gap-1.5 rounded-xl border border-gold bg-gold/15 py-2.5 text-xs font-bold text-gold transition-all'
+          : 'cat-btn flex items-center justify-center gap-1.5 rounded-xl border border-obsidian-border bg-obsidian-soft py-2.5 text-xs font-bold text-gray-300 transition-all hover:border-gold/50';
+      });
+    }
+
+    function renderShopsDropdown() {
+      const sel = document.getElementById('order-shop');
+      const current = sel.value;
+      sel.innerHTML = '';
+      appData.shops.forEach(shop => {
+        const opt = document.createElement('option');
+        opt.value = shop.name;
+        opt.textContent = shop.name;
+        sel.appendChild(opt);
+      });
+      const otherOpt = document.createElement('option');
+      otherOpt.value = '__other__';
+      otherOpt.textContent = 'محل آخر في مدنين (سأكتب اسمه)';
+      sel.appendChild(otherOpt);
+      if (current) sel.value = current;
+      toggleCustomShopInput();
+    }
+
+    function toggleCustomShopInput() {
+      const sel = document.getElementById('order-shop');
+      const custom = document.getElementById('order-custom-shop');
+      if (sel.value === '__other__') {
+        custom.classList.remove('hidden');
+        custom.required = true;
+      } else {
+        custom.classList.add('hidden');
+        custom.required = false;
+      }
+    }
+
+    function renderStatesDropdown() {
+      const sel = document.getElementById('customer-state');
+      const prev = sel.value || 'تونس';
+      sel.innerHTML = '';
+      const activeStates = appData.states.filter(s => s.active);
+      activeStates.forEach(st => {
+        const opt = document.createElement('option');
+        opt.value = st.name;
+        opt.textContent = `${st.name} (${st.price} د.ت)`;
+        sel.appendChild(opt);
+      });
+      if (activeStates.some(s => s.name === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function previewProductImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentImageBase64 = e.target.result;
+        document.getElementById('image-preview').src = currentImageBase64;
+        document.getElementById('image-preview-wrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProductImage() {
+      currentImageBase64 = '';
+      document.getElementById('order-image').value = '';
+      document.getElementById('image-preview-wrap').classList.add('hidden');
+    }
+
+    function calculateSummary() {
+      const price = parseFloat(document.getElementById('order-price').value) || 0;
+      const stateName = document.getElementById('customer-state').value;
+      const stateObj = appData.states.find(s => s.name === stateName) || { name: stateName || '-', price: 0 };
+      const shipping = Number(stateObj.price || 0);
+      const comm = computeCommission(price);
+      const total = price + comm.amount + shipping;
+
+      document.getElementById('sum-product').textContent = formatDT(price);
+      document.getElementById('sum-commission').textContent = formatDT(comm.amount);
+      document.getElementById('commission-tier-badge').textContent = comm.label;
+      document.getElementById('sum-state-name').textContent = stateObj.name;
+      document.getElementById('sum-shipping').textContent = formatDT(shipping);
+      document.getElementById('sum-total').textContent = formatDT(total);
+
+      // تنبيه العربون الديناميكي
+      const depAlert = document.getElementById('deposit-alert');
+      const depText = document.getElementById('deposit-alert-text');
+      if (price >= Number(appData.settings.depositThreshold)) {
+        depText.textContent = appData.settings.depositText;
+        depAlert.classList.remove('hidden');
+      } else {
+        depAlert.classList.add('hidden');
+      }
+    }
+
+    function handleOrderSubmit(e) {
+      e.preventDefault();
+      const category = document.getElementById('order-category').value;
+      const shopSel = document.getElementById('order-shop').value;
+      const shop = shopSel === '__other__'
+        ? (document.getElementById('order-custom-shop').value.trim() || 'محل في مدنين')
+        : shopSel;
+      const specs = document.getElementById('order-specs').value.trim();
+      const link = document.getElementById('order-link').value.trim();
+      const productPrice = parseFloat(document.getElementById('order-price').value) || 0;
+      const customerName = document.getElementById('customer-name').value.trim();
+      const customerPhone = document.getElementById('customer-phone').value.trim();
+      const stateName = document.getElementById('customer-state').value;
+      const address = document.getElementById('customer-address').value.trim();
+
+      const stateObj = appData.states.find(s => s.name === stateName) || { price: 0 };
+      const shipping = Number(stateObj.price || 0);
+      const comm = computeCommission(productPrice);
+      const total = productPrice + comm.amount + shipping;
+
+      const orderId = `MDN-${appData.orderCounter++}`;
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      const newOrder = {
+        id: orderId,
+        category,
+        shop,
+        specs,
+        link,
+        image: currentImageBase64,
+        productPrice,
+        commission: comm.amount,
+        shipping,
+        total,
+        customerName,
+        customerPhone,
+        state: stateName,
+        address,
+        status: 'جديد',
+        createdAt: `اليوم ${timeStr}`
+      };
+
+      appData.orders.unshift(newOrder);
+      saveData();
+
+      // تجهيز رسالة واتساب منسقة
+      const waMessage = [
+        `سلام عليكم، أريد تأكيد طلب وساطة جديد (#${orderId})`,
+        `الفئة: ${category}`,
+        `المحل: ${shop}`,
+        `المواصفات: ${specs}`,
+        link ? `الرابط: ${link}` : null,
+        `الزبون: ${customerName} (${customerPhone})`,
+        `العنوان: ${stateName} - ${address}`,
+        `---`,
+        `سعر المنتج: ${formatDT(productPrice)}`,
+        `عمولة الوساطة: ${formatDT(comm.amount)}`,
+        `التوصيل: ${formatDT(shipping)}`,
+        `الإجمالي التقديري: ${formatDT(total)}`
+      ].filter(Boolean).join('\n');
+
+      document.getElementById('success-order-id').textContent = `#${orderId}`;
+      document.getElementById('success-wa-preview').textContent = waMessage;
+      document.getElementById('success-wa-link').href = `https://wa.me/${BROKER_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
+
+      const modal = document.getElementById('order-success-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      showToast(`تم تسجيل الطلب #${orderId} في لوحة الإدارة`);
+    }
+
+    function openTermsModal() {
+      const m = document.getElementById('terms-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeTermsModal() {
+      const m = document.getElementById('terms-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function closeSuccessModal() {
+      const m = document.getElementById('order-success-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.getElementById('order-form').reset();
+      clearProductImage();
+      selectCategory('ملابس');
+      document.getElementById('order-price').value = 85;
+      calculateSummary();
+    }
+
+    // =========================================================================
+    // لوحة الإدارة الخفيفة (Admin Panel)
+    // =========================================================================
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('admin-pass-input').value.trim();
+      const err = document.getElementById('login-error');
+      if (pass === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        err.classList.add('hidden');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        switchAdminTab('orders');
+        showToast('مرحباً بك في لوحة الإدارة');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      ['orders', 'pricing', 'shops'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'admin-tab-btn rounded-lg py-2 text-xs font-bold transition gold-gradient text-black'
+          : 'admin-tab-btn rounded-lg py-2 text-xs font-bold text-gray-300 transition hover:text-gold';
+      });
+      if (tab === 'orders') renderOrdersList();
+      if (tab === 'pricing') renderPricingTab();
+      if (tab === 'shops') renderShopsTab();
+    }
+
+    const STATUS_OPTIONS = [
+      'جديد',
+      'تم التأكيد من المحل',
+      'تم الشراء',
+      'مع شركة الشحن',
+      'مكتمل',
+      'ملغى'
+    ];
+
+    function statusBadgeClass(status) {
+      switch (status) {
+        case 'جديد': return 'bg-gold/15 text-gold border-gold/30';
+        case 'تم التأكيد من المحل': return 'bg-blue-500/15 text-blue-300 border-blue-500/30';
+        case 'تم الشراء': return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+        case 'مع شركة الشحن': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        case 'مكتمل': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        default: return 'bg-red-500/15 text-red-300 border-red-500/30';
+      }
+    }
+
+    function renderOrdersList() {
+      const container = document.getElementById('orders-list');
+      document.getElementById('orders-count').textContent = appData.orders.length;
+      if (!appData.orders.length) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-gray-400">لا توجد طلبات مسجلة حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = appData.orders.map(order => `
+        <div class="glass-card rounded-2xl p-4 space-y-3 border border-obsidian-border">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-obsidian-border pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-gold text-sm">#${order.id}</span>
+              <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusBadgeClass(order.status)}">${order.status}</span>
+            </div>
+            <span class="text-[11px] text-gray-500">${order.createdAt}</span>
+          </div>
+
+          <div class="flex gap-3">
+            ${order.image
+              ? `<img src="${order.image}" alt="صورة المنتج" class="h-16 w-16 shrink-0 rounded-xl border border-obsidian-border object-cover" />`
+              : `<div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-obsidian-border bg-obsidian-soft text-gold/70"><i class="fa-solid fa-box"></i></div>`
+            }
+            <div class="min-w-0 flex-1 text-xs space-y-1">
+              <p class="font-bold text-white truncate">${order.category} — ${order.shop}</p>
+              <p class="text-gray-300">${order.specs}</p>
+              <p class="text-gray-400"><i class="fa-solid fa-user ml-1 text-gold/70"></i>${order.customerName} | ${order.state} - ${order.address}</p>
+              ${order.link ? `<a href="${order.link}" target="_blank" class="inline-block text-gold underline">رابط المنشور</a>` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2 rounded-xl bg-obsidian-soft p-3 text-xs sm:grid-cols-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-gray-400">سعر المنتج الفعلي:</label>
+              <input type="number" step="0.5" value="${order.productPrice}"
+                onchange="updateOrderPrice('${order.id}', this.value)"
+                class="w-24 rounded-lg border border-obsidian-border bg-black px-2 py-1 text-center font-bold text-gold outline-none focus:border-gold" />
+            </div>
+            <div class="flex items-center justify-between text-gray-300">
+              <span>العمولة: <strong class="text-gold-light">${formatDT(order.commission)}</strong></span>
+              <span>الإجمالي: <strong class="text-white">${formatDT(order.total)}</strong></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <select onchange="updateOrderStatus('${order.id}', this.value)"
+              class="flex-1 min-w-[140px] rounded-xl border border-obsidian-border bg-obsidian-soft px-3 py-2 text-xs font-bold text-white outline-none focus:border-gold">
+              ${STATUS_OPTIONS.map(st => `<option value="${st}" ${order.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+            <div class="flex gap-1.5">
+              <a href="tel:${order.customerPhone}" class="flex h-9 w-9 items-center justify-center rounded-xl border border-obsidian-border bg-obsidian-soft text-gold hover:bg-gold hover:text-black transition" title="اتصال">
+                <i class="fa-solid fa-phone text-xs"></i>
+              </a>
+              <a href="https://wa.me/216${order.customerPhone.replace(/\D/g, '')}" target="_blank" class="flex h-9 items-center gap-1 rounded-xl bg-emerald-600/20 px-3 text-xs font-bold text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition">
+                <i class="fa-brands fa-whatsapp"></i> واتساب
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = appData.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      saveData();
+      renderOrdersList();
+      showToast(`تم تحديث حالة الطلب #${orderId} إلى: ${newStatus}`);
+    }
+
+    function updateOrderPrice(orderId, newPriceRaw) {
+      const order = appData.orders.find(o => o.id === orderId);
+      if (!order) return;
+      const newPrice = Math.max(0, parseFloat(newPriceRaw) || 0);
+      const comm = computeCommission(newPrice);
+      order.productPrice = newPrice;
+      order.commission = comm.amount;
+      order.total = newPrice + comm.amount + Number(order.shipping || 0);
+      saveData();
+      renderOrdersList();
+      showToast(`أُعيد حساب إجمالي الطلب #${orderId}`);
+    }
+
+    function resetDemoData() {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      renderOrdersList();
+      renderShopsDropdown();
+      renderStatesDropdown();
+      calculateSummary();
+      showToast('تمت استعادة البيانات التجريبية');
+    }
+
+    // تبويب الأسعار والولايات
+    function renderPricingTab() {
+      const s = appData.settings;
+      document.getElementById('cfg-fixed-low').value = s.fixedLow;
+      document.getElementById('cfg-min-mid').value = s.minMid;
+      document.getElementById('cfg-pct-mid').value = s.pctMid;
+      document.getElementById('cfg-pct-high').value = s.pctHigh;
+      document.getElementById('cfg-deposit-threshold').value = s.depositThreshold;
+      document.getElementById('cfg-deposit-text').value = s.depositText;
+
+      const list = document.getElementById('states-settings-list');
+      list.innerHTML = appData.states.map((st, idx) => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-obsidian-border bg-obsidian-soft px-3 py-2 text-xs">
+          <label class="flex items-center gap-2 font-bold ${st.active ? 'text-white' : 'text-gray-500 line-through'}">
+            <input type="checkbox" id="st-active-${idx}" ${st.active ? 'checked' : ''} class="h-4 w-4 accent-[#D4AF37]" />
+            <span>${st.name}</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="st-price-${idx}" value="${st.price}" min="0" step="0.5"
+              class="w-16 rounded-lg border border-obsidian-border bg-black px-2 py-1 text-center font-bold text-gold outline-none focus:border-gold" />
+            <span class="text-gray-400">د.ت</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function savePricingSettings() {
+      appData.settings = {
+        fixedLow: parseFloat(document.getElementById('cfg-fixed-low').value) || 0,
+        minMid: parseFloat(document.getElementById('cfg-min-mid').value) || 0,
+        pctMid: parseFloat(document.getElementById('cfg-pct-mid').value) || 0,
+        pctHigh: parseFloat(document.getElementById('cfg-pct-high').value) || 0,
+        depositThreshold: parseFloat(document.getElementById('cfg-deposit-threshold').value) || 0,
+        depositText: document.getElementById('cfg-deposit-text').value.trim()
+      };
+      saveData();
+      calculateSummary();
+      showToast('تم حفظ قواعد العمولات والعربون بنجاح');
+    }
+
+    function saveStatesSettings() {
+      appData.states.forEach((st, idx) => {
+        st.active = document.getElementById(`st-active-${idx}`).checked;
+        st.price = Math.max(0, parseFloat(document.getElementById(`st-price-${idx}`).value) || 0);
+      });
+      saveData();
+      renderStatesDropdown();
+      calculateSummary();
+      renderPricingTab();
+      showToast('تم تحديث الولايات وأسعار الشحن');
+    }
+
+    // تبويب المحلات ورمز QR
+    function renderShopsTab() {
+      const list = document.getElementById('shops-list');
+      list.innerHTML = appData.shops.map(shop => `
+        <div class="flex items-center justify-between rounded-xl border border-obsidian-border bg-obsidian-soft px-3 py-2.5 text-xs">
+          <div>
+            <p class="font-bold text-white">${shop.name}</p>
+            <p class="text-gray-400" dir="ltr">${shop.phone}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <a href="tel:${shop.phone}" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gold/15 text-gold hover:bg-gold hover:text-black">
+              <i class="fa-solid fa-phone"></i>
+            </a>
+            <button onclick="deletePartnerShop('${shop.id}')" class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500 hover:text-white">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      if (!qrGenerated && typeof QRCode !== 'undefined') {
+        const container = document.getElementById('qrcode-container');
+        container.innerHTML = '';
+        new QRCode(container, {
+          text: window.location.href,
+          width: 170,
+          height: 170,
+          colorDark: '#0A0A0C',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        qrGenerated = true;
+      }
+    }
+
+    function addPartnerShop(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-shop-name').value.trim();
+      const phone = document.getElementById('new-shop-phone').value.trim();
+      if (!name || !phone) return;
+      appData.shops.push({ id: `s-${Date.now()}`, name, phone });
+      saveData();
+      document.getElementById('new-shop-name').value = '';
+      document.getElementById('new-shop-phone').value = '';
+      renderShopsTab();
+      renderShopsDropdown();
+      showToast('تمت إضافة المحل الشريك');
+    }
+
+    function deletePartnerShop(id) {
+      appData.shops = appData.shops.filter(s => s.id !== id);
+      saveData();
+      renderShopsTab();
+      renderShopsDropdown();
+      showToast('تم حذف المحل من القائمة');
+    }
+
+    function copyPageLink() {
+      const temp = document.createElement('textarea');
+      temp.value = window.location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط المنصة للمشاركة');
+      } catch {
+        showToast('تعذّر نسخ الرابط تلقائياً', 'error');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function downloadQRCode() {
+      const canvas = document.querySelector('#qrcode-container canvas');
+      if (!canvas) {
+        showToast('لم يتم توليد رمز QR بعد', 'error');
+        return;
+      }
+      const link = document.createElement('a');
+      link.download = 'mednine-broker-qr.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('تم تحميل رمز QR بنجاح');
+    }
+
+    // التشغيل الأولي عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      renderShopsDropdown();
+      renderStatesDropdown();
+      calculateSummary();
+      updateAdminBadge();
+    });
+  </script>
+</body>
+</html>
